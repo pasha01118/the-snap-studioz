@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Snap Studio creator profile and workspace preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Creator display name."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL."
+        },
+        "preferredTitan": {
+          "type": "string",
+          "description": "Last active Style Titan preset name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "preferredTitan",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioAsset": {
+      "title": "StudioAsset",
+      "description": "Creative studio asset record with embedded generation and editing metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the asset owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable asset title."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Creative prompt or editing instruction."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["GENERATED", "EDITED", "DEVICE"],
+          "description": "Asset Hub tab category."
+        },
+        "drawableKey": {
+          "type": "string",
+          "description": "Optional preview visual asset key."
+        },
+        "contentUri": {
+          "type": "string",
+          "description": "Optional device photo URI string."
+        },
+        "styleTitan": {
+          "type": "string",
+          "description": "Active Style Titan preset name."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model name used for this workflow."
+        },
+        "sampler": {
+          "type": "string",
+          "description": "Sampler method."
+        },
+        "steps": {
+          "type": "integer",
+          "description": "Sampling step count."
+        },
+        "cfgScale": {
+          "type": "number",
+          "description": "Classifier-Free Guidance scale."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "description": "Output aspect ratio."
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Target output resolution tier."
+        },
+        "seed": {
+          "type": "integer",
+          "description": "Generation seed integer."
+        },
+        "denoisingStrength": {
+          "type": "number",
+          "description": "Denoising strength for editing passes."
+        },
+        "modelHash": {
+          "type": "string",
+          "description": "Workflow model/config hash identifier."
+        },
+        "metadataJson": {
+          "type": "string",
+          "description": "Embedded PNG-chunk metadata payload."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "prompt",
+        "category",
+        "styleTitan",
+        "model",
+        "sampler",
+        "steps",
+        "cfgScale",
+        "aspectRatio",
+        "resolution",
+        "seed",
+        "denoisingStrength",
+        "modelHash",
+        "metadataJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-isolated Snap Studio user profile document."
+    },
+    "/users/{userId}/assets/{assetId}": {
+      "schema": {
+        "$ref": "#/entities/StudioAsset"
+      },
+      "description": "Owner-isolated creative assets synced across Asset Hub, Img-Gen, and Img-Edit."
+    }
+  }
+}

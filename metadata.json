@@ -1,0 +1,6 @@
+{
+  "name": "Snap Studio",
+  "description": "Dark Galaxy AI image generation, precision editing, agentic creative studio, and cloud asset hub powered by Gemini and Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

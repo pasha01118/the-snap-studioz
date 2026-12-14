@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Snap Studio</string>
+    <string name="tab_asset_hub">Asset Hub</string>
+    <string name="tab_img_gen">Img-Gen</string>
+    <string name="tab_img_edit">Img-Edit</string>
+    <string name="asset_tab_generated">Generated</string>
+    <string name="asset_tab_edited">Edited</string>
+    <string name="asset_tab_device">Device</string>
+    <string name="firebase_spark_status">Firebase Spark Connected • snap-studio-8a56a (App Check + Cloud Firestore)</string>
+    <string name="cd_sign_out">Sign out of Snap Studio</string>
+    <string name="gen_sir_name">Gen Sir</string>
+    <string name="editor_sir_name">Editor Sir</string>
+    <string name="guardian_ai_name">Guardian AI</string>
+    <string name="action_generate">Generate</string>
+    <string name="action_refine">Apply Refine</string>
+    <string name="action_import_device">Import from Device</string>
+    <string name="action_send_to_edit">Send to Img-Edit</string>
+    <string name="action_remix_in_gen">Remix in Img-Gen</string>
+    <string name="cd_snap_logo">Snap Studio emblem</string>
+    <string name="cd_asset_preview">Creative asset preview</string>
+    <string name="cd_gen_sir_fab">Open Gen Sir prompt agent</string>
+    <string name="cd_editor_sir_fab">Open Editor Sir masking agent</string>
+    <string name="cd_guardian_bar">Open Guardian AI telemetry and lab</string>
+    <string name="cd_undo_stroke">Undo last mask stroke</string>
+    <string name="cd_clear_mask">Clear mask canvas</string>
+    <string name="cd_pick_media">Pick image from device</string>
+</resources>
