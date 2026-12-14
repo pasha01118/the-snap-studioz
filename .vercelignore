@@ -1,0 +1,27 @@
+# Isolate Vercel deployments strictly to the /website showcase.
+# Exclude the entire Android project, Gradle build system, Firebase configs, and secrets.
+app/
+gradle/
+build/
+.gradle/
+.idea/
+.kotlin/
+build.gradle.kts
+settings.gradle.kts
+gradle.properties
+gradlew
+gradlew.bat
+debug.keystore
+debug.keystore.base64
+firebase.json
+firebase-blueprint.json
+firestore.rules
+firestore.test.js
+metadata.json
+.env
+.env.example
+*.apk
+*.aab
+*.jks
+*.keystore
+*-debug.log

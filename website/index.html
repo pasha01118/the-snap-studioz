@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Snap Studio-Z — Live Dark Galaxy AI Web Studio</title>
+  <meta name="description" content="The Snap Studio-Z Web App: Full-featured Dark Galaxy AI creative ecosystem synced live with Snap Studio Android via Firebase Spark, Cloud Firestore, and Firebase AI Logic." />
+  <meta name="theme-color" content="#0B0E14" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Live 60fps 3D Dark Galaxy Canvas Backdrop -->
+  <canvas id="scene3d" aria-hidden="true"></canvas>
+  <div class="galaxy-grid-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- LEFT COMMAND RAIL (GROK-STYLE SIDEBAR) -->
+    <aside id="sidebar" class="sidebar" aria-label="Studio navigation">
+      <div class="brand-header">
+        <img src="./favicon.svg" alt="The Snap Studio-Z logo" class="brand-logo" width="36" height="36" />
+        <div>
+          <div class="brand-name">Snap Studio <span class="brand-z">-Z</span></div>
+          <div class="brand-meta">ECOSYSTEM • SPARK $0</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Creative Pillars</div>
+      <nav class="side-nav">
+        <button type="button" class="nav-btn active" data-view="gen">
+          <span class="nav-btn-left"><span>✦</span><span>Img-Gen Studio</span></span>
+          <span class="nav-badge">10 Titans</span>
+        </button>
+        <button type="button" class="nav-btn violet" data-view="edit">
+          <span class="nav-btn-left"><span>◈</span><span>Img-Edit Canvas</span></span>
+          <span class="nav-badge">Masking</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="hub">
+          <span class="nav-btn-left"><span>❖</span><span>Asset Hub</span></span>
+          <span id="hubCountBadge" class="nav-badge">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="guardian">
+          <span class="nav-btn-left"><span>⛨</span><span>Guardian AI Lab</span></span>
+          <span class="nav-badge">Live</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="ecosystem">
+          <span class="nav-btn-left"><span>◎</span><span>Ecosystem &amp; Android</span></span>
+          <span class="nav-badge">Sync</span>
+        </button>
+      </nav>
+
+      <!-- Live Guardian VRAM Mini Telemetry -->
+      <div id="sidebarGuardian" class="sidebar-guardian" title="Open Guardian AI Lab">
+        <div class="sidebar-guardian-top">
+          <span id="sideVramStatus" style="color:var(--guardian-green);font-weight:700;">GUARDIAN • SAFE</span>
+          <span id="sideVramVal">4.6/12GB</span>
+        </div>
+        <div class="vram-track">
+          <div id="sideVramFill" class="vram-fill"></div>
+        </div>
+      </div>
+
+      <!-- Multi-Provider Firebase Account Dock -->
+      <div class="account-card">
+        <div class="account-user-row">
+          <div id="accountAvatar" class="account-avatar">Z</div>
+          <div style="min-width:0;flex:1;">
+            <div id="accountName" class="account-name">Guest Workspace</div>
+            <div id="accountSub" class="account-sub">Sign in for Cloud Sync</div>
+          </div>
+        </div>
+        <button id="authActionBtn" type="button" class="btn btn-primary btn-sm" style="width:100%;">
+          Sign in (Google / GitHub / MS)
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER LIVE WORKSPACE -->
+    <div class="workspace-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileSidebarBtn" type="button" class="icon-btn mobile-only" aria-label="Toggle sidebar">&#9776;</button>
+          <span id="topbarTitle" class="topbar-title">Img-Gen Studio</span>
+          <span id="topbarTitanChip" class="status-chip">ADOBE • 6 NODES</span>
+          <span id="topbarCloudChip" class="status-chip green">
+            <span class="pulse-dot"></span>
+            <span id="topbarCloudText">Firebase AI Ready</span>
+          </span>
+        </div>
+
+        <div class="topbar-actions">
+          <label class="btn btn-ghost btn-sm" for="pngRestoreInput" title="Load a Snap Studio PNG to restore its embedded workflow parameters">
+            &#8679; Restore PNG
+          </label>
+          <input id="pngRestoreInput" type="file" accept="image/png,image/*" hidden />
+          <button id="toggleAgentBtn" type="button" class="btn btn-ghost btn-sm">
+            ✦ Gen Sir / Editor Sir
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace-scroll">
+        <!-- ================================================================
+             VIEW 1: IMG-GEN STUDIO (THE CREATOR)
+             ================================================================ -->
+        <section id="view-gen" class="view-panel active">
+          <!-- Grok-Style Command Prompt Composer -->
+          <div class="grok-composer">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="mono-label" style="color:var(--neon-blue);">THE SNAP STUDIO-Z • COMMAND PROMPT ENGINE</span>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button id="voicePromptBtn" type="button" class="btn btn-ghost btn-sm" title="Dictate prompt with microphone">
+                  🎙 Voice
+                </button>
+                <button id="enhancePromptBtn" type="button" class="btn btn-ghost btn-sm">
+                  ✦ Enhance with Gen Sir
+                </button>
+              </div>
+            </div>
+            <textarea
+              id="genPromptInput"
+              class="grok-textarea"
+              placeholder="Describe your shot, lighting, lens, or visual concept... (or drop a Snap Studio PNG anywhere to restore its exact workflow)"
+            >Sleek matte black flagship cinema lens on dark obsidian slate, neon cyan rim lighting, commercial 8K studio product photography</textarea>
+            <div class="composer-footer">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span id="activeModelSummary" class="mono-label">SDXL Commercial • 35 Steps • CFG 7.5 • 2K</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button id="toggleNodesBtn" type="button" class="btn btn-ghost btn-sm">Hide 6-Node Graph</button>
+                <button id="generateBtn" type="button" class="btn btn-primary">
+                  ✦ Synthesize &amp; Sync
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="genConflictBanner" class="warning-banner"></div>
+          <div id="genErrorBanner" class="error-banner"></div>
+
+          <!-- 6-Node Visual Workflow Graph (Collapsible) -->
+          <div id="nodeGraphCard" class="panel-card">
+            <div class="card-head">
+              <div>
+                <h2 id="nodeGraphTitle" class="card-title">Adobe Visual Workflow Pipeline (6 Nodes)</h2>
+                <span class="mono-label">One-click deterministic node execution • PNG chunk export enabled</span>
+              </div>
+              <span id="nodeExecStatus" class="status-chip">IDLE • READY</span>
+            </div>
+            <div id="genNodesGrid" class="nodes-grid"></div>
+          </div>
+
+          <!-- 10 Style Titans (One-Click Presets) -->
+          <div class="panel-card">
+            <div class="card-head">
+              <h2 class="card-title">Generation Style Titans (10)</h2>
+              <span class="mono-label">Click any Titan to bind all 10 studio dropdowns</span>
+            </div>
+            <div id="genTitansGrid" class="titans-rail"></div>
+          </div>
+
+          <!-- 10 Horizontal Control Dropdowns -->
+          <div class="panel-card">
+            <div class="card-head">
+              <h2 class="card-title">Manual Studio Controls (10 Dropdowns)</h2>
+              <span class="mono-label">Real-time parameter binding &amp; Guardian VRAM monitoring</span>
+            </div>
+            <div id="genDropdownsGrid" class="dropdowns-grid"></div>
+          </div>
+
+          <!-- Live Generated Output & Export Card -->
+          <div class="panel-card glow-blue">
+            <div class="card-head">
+              <div>
+                <h2 id="genResultTitle" class="card-title">Cinema Prime Lens — Adobe Pipeline</h2>
+                <span id="genResultMeta" class="mono-label">SEED 84729104 • SPARK AI LOGIC BLUEPRINT • PNG CHUNK READY</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="downloadPngBtn" type="button" class="btn btn-ghost btn-sm">⬇ Download PNG + Meta</button>
+                <button id="sendGenToEditBtn" type="button" class="btn btn-violet btn-sm">◈ Open in Img-Edit</button>
+              </div>
+            </div>
+            <div class="output-split">
+              <div class="preview-frame">
+                <img id="genPreviewImg" alt="Synthesized studio blueprint preview" />
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="mono-label" style="color:var(--neon-blue);">LIGHTING &amp; WORKFLOW SYNTHESIS NOTES</div>
+                <p id="genLightingNotes" style="margin:0;color:var(--text-secondary);font-size:0.9rem;line-height:1.6;">
+                  Ready to execute via Firebase AI Logic (Spark no-cost tier). Synthesized assets automatically sync to your owner-isolated Cloud Firestore database so they appear instantly in your Snap Studio Android app.
+                </p>
+                <div class="mono-label" style="color:var(--neon-violet);">EMBEDDED PNG CHUNK METADATA JSON</div>
+                <pre id="genMetaJsonBox" style="margin:0;padding:12px;border-radius:12px;background:#060911;border:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:0.74rem;color:#a5f3fc;overflow-x:auto;max-height:190px;"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 2: IMG-EDIT CANVAS (THE REFINER)
+             ================================================================ -->
+        <section id="view-edit" class="view-panel">
+          <div class="edit-layout">
+            <!-- Left: Real Interactive Soft-Edge Masking Canvas -->
+            <div class="panel-card glow-violet">
+              <div class="card-head">
+                <div>
+                  <h2 id="editCanvasTitle" class="card-title">Interactive Masking Canvas</h2>
+                  <span class="mono-label">Paint soft-edge violet masks or trigger Smart-Select</span>
+                </div>
+                <label class="btn btn-ghost btn-sm" for="editPhotoUpload">📁 Load Local Photo</label>
+                <input id="editPhotoUpload" type="file" accept="image/*" hidden />
+              </div>
+
+              <div id="maskCanvasStage" class="mask-canvas-stage">
+                <canvas id="editBaseCanvas"></canvas>
+                <canvas id="editMaskCanvas"></canvas>
+              </div>
+
+              <div class="canvas-toolbar">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <label class="mono-label" for="brushSizeRange">Brush: <span id="brushSizeLabel">26px</span></label>
+                  <input id="brushSizeRange" type="range" min="8" max="72" value="26" style="width:110px;accent-color:var(--neon-violet);" />
+                  <span id="strokeCountBadge" class="status-chip violet">0 Strokes</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button id="smartSelectBtn" type="button" class="btn btn-violet btn-sm">◎ Smart-Select</button>
+                  <button id="undoMaskBtn" type="button" class="btn btn-ghost btn-sm">↶ Undo</button>
+                  <button id="clearMaskBtn" type="button" class="btn btn-ghost btn-sm">✕ Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Editor Controls + Instruction -->
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="panel-card">
+                <div class="card-head">
+                  <h2 class="card-title">Editor Sir Refinement Directive</h2>
+                  <span id="activeEditorTitanChip" class="status-chip violet">PHOTOSHOP</span>
+                </div>
+                <textarea
+                  id="editInstructionInput"
+                  class="grok-textarea"
+                  style="min-height:76px;padding:10px;border:1px solid var(--border-subtle);border-radius:12px;background:#070b14;"
+                  placeholder="Describe the masked edit (e.g. relight reflections with subtle neon blue glow, replace sky, clean vector edges)..."
+                >Relight architectural glass reflections with subtle neon blue glow and smooth 12px edge feathering</textarea>
+
+                <div id="editControlsGrid" class="dropdowns-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;"></div>
+
+                <div id="editErrorBanner" class="error-banner" style="margin-top:10px;"></div>
+
+                <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+                  <button id="applyRefineBtn" type="button" class="btn btn-violet" style="width:100%;">
+                    ◈ Apply Refine with Editor Sir &amp; Sync
+                  </button>
+                </div>
+
+                <div id="editResultNote" class="lab-output" style="border-color:rgba(139,92,246,0.5);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10 Editor Style Titans -->
+          <div class="panel-card">
+            <div class="card-head">
+              <h2 class="card-title">Editor Style Titans (10)</h2>
+              <span class="mono-label">Apply pro software masking, denoising, and edge logic in one click</span>
+            </div>
+            <div id="editTitansGrid" class="titans-rail"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 3: HOME ASSET HUB (CLOUD FIRESTORE + DEVICE IMPORT)
+             ================================================================ -->
+        <section id="view-hub" class="view-panel">
+          <div class="panel-card">
+            <div class="hub-toolbar">
+              <div class="seg-tabs" role="tablist">
+                <button type="button" class="seg-tab active" data-hub-cat="ALL">All</button>
+                <button type="button" class="seg-tab" data-hub-cat="GENERATED">Generated</button>
+                <button type="button" class="seg-tab" data-hub-cat="EDITED">Edited</button>
+                <button type="button" class="seg-tab" data-hub-cat="DEVICE">Device</button>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex:1;max-width:380px;">
+                <input id="hubSearchInput" type="search" class="ctrl-input" placeholder="Search prompts, titans, hashes..." />
+              </div>
+            </div>
+
+            <div id="hubDropzone" class="dropzone-bar" style="margin-top:14px;">
+              <div>
+                <strong style="font-size:0.88rem;">Drag &amp; Drop PNG / Device Media</strong>
+                <div class="mono-label">Automatically extracts Snap Studio PNG metadata chunks or imports local files to your hub</div>
+              </div>
+              <label class="btn btn-ghost btn-sm" for="hubImportInput">+ Import Local Media</label>
+              <input id="hubImportInput" type="file" accept="image/*" hidden />
+            </div>
+
+            <div id="hubErrorBanner" class="error-banner" style="margin-top:12px;"></div>
+          </div>
+
+          <div id="assetsGrid" class="assets-grid"></div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 4: GUARDIAN AI & MULTIMODAL LAB
+             ================================================================ -->
+        <section id="view-guardian" class="view-panel">
+          <div class="two-col">
+            <div class="panel-card">
+              <div class="card-head">
+                <h2 class="card-title">Guardian AI Hardware Telemetry</h2>
+                <span id="labTierChip" class="status-chip green">SAFE LOCAL</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.88rem;margin-bottom:8px;">
+                <span id="labVramHeadline">SAFE LOCAL • OPTIMAL</span>
+                <span id="labVramNumbers">4.6 / 12.0 GB</span>
+              </div>
+              <div class="vram-track" style="height:10px;margin-bottom:10px;">
+                <div id="labVramFill" class="vram-fill"></div>
+              </div>
+              <p id="labVramRec" style="margin:0 0 14px;font-size:0.86rem;color:var(--text-secondary);"></p>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+                <label class="panel-card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                  <span class="mono-label" style="color:var(--text-primary);">--xformers Slicing</span>
+                  <input id="xformersCheck" type="checkbox" checked />
+                </label>
+                <label class="panel-card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                  <span class="mono-label" style="color:var(--text-primary);">--medvram Guard</span>
+                  <input id="medvramCheck" type="checkbox" />
+                </label>
+              </div>
+
+              <div class="panel-card" style="padding:12px;background:#070b14;">
+                <div class="mono-label" style="color:var(--neon-blue);margin-bottom:4px;">LIVE CLIENT HARDWARE PROBE</div>
+                <div id="hardwareProbeText" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);line-height:1.5;"></div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="card-head">
+                <h2 class="card-title">Live Gemini Diagnostics &amp; Voice Lab</h2>
+                <span class="status-chip">FIREBASE AI LOGIC</span>
+              </div>
+              <p style="margin:0 0 12px;font-size:0.86rem;color:var(--text-secondary);">
+                Run real-time Guardian deep audits, browser voice dictation, speech narration, or multimodal Gemini vision inspection on any image.
+              </p>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button id="runAuditBtn" type="button" class="btn btn-primary btn-sm">⛨ Deep Hardware Audit</button>
+                <button id="ttsNarrationBtn" type="button" class="btn btn-ghost btn-sm">🔊 Narrate Prompt (TTS)</button>
+                <button id="labVoiceBtn" type="button" class="btn btn-ghost btn-sm">🎙 Voice to Prompt</button>
+                <label class="btn btn-violet btn-sm" for="visionUploadInput" style="cursor:pointer;">👁 Vision Inspect Image</label>
+                <input id="visionUploadInput" type="file" accept="image/*" hidden />
+              </div>
+
+              <div id="guardianErrorBanner" class="error-banner" style="margin-top:12px;"></div>
+              <div id="guardianLabOutput" class="lab-output"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 5: ECOSYSTEM & ANDROID APP SYNC
+             ================================================================ -->
+        <section id="view-ecosystem" class="view-panel">
+          <div class="panel-card glow-blue">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">The Snap Studio-Z Unified Cross-Platform Ecosystem</h2>
+                <span class="mono-label">Android Native App + Live Web App sharing one zero-cost Firebase Spark backend</span>
+              </div>
+              <span class="status-chip green">LIVE SYNC ACTIVE</span>
+            </div>
+            <p style="margin:0 0 16px;color:var(--text-secondary);font-size:0.92rem;line-height:1.6;">
+              Every asset you synthesize or refine here in the Web App is written to the exact same owner-isolated Cloud Firestore database (<code>/users/{uid}/assets</code>) using the exact same verified <code>firestore.rules</code> as the native Kotlin Jetpack Compose Android app. Sign in with Google on both devices for instant cross-device continuity.
+            </p>
+            <div class="two-col">
+              <div class="panel-card" style="background:#070b14;">
+                <div class="mono-label" style="color:var(--neon-blue);margin-bottom:6px;">ANDROID NATIVE CLIENT</div>
+                <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-secondary);line-height:1.7;">
+                  App Name: Snap Studio<br />
+                  Package ID: com.aistudio.snapstudio.kxmrqp<br />
+                  Stack: Kotlin • Jetpack Compose Material 3<br />
+                  Auth: Credential Manager (Google Sign-In)<br />
+                  Media: Zero-Permission Android Photo Picker
+                </div>
+              </div>
+              <div class="panel-card" style="background:#070b14;">
+                <div class="mono-label" style="color:var(--neon-violet);margin-bottom:6px;">VERCEL ISOLATED WEB-APP</div>
+                <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-secondary);line-height:1.7;">
+                  Firebase Project: snap-studio-8a56a (Spark $0)<br />
+                  Firestore DB: ai-studio-android-snapstud-...<br />
+                  Web SDK: Firebase Modular v11.10.0 ESM<br />
+                  Build Dependencies: Zero (Instant Deploy)<br />
+                  Android Isolation: .vercelignore + ignoreCommand
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- RIGHT FLOATING / DOCKED AGENT PANEL (GEN SIR & EDITOR SIR) -->
+    <aside id="agentDrawer" class="agent-drawer" aria-label="AI Agent Assistant">
+      <div class="agent-header">
+        <div class="agent-switcher" role="tablist">
+          <button id="agentTabGen" type="button" class="agent-tab active-gen">✦ Gen Sir</button>
+          <button id="agentTabEdit" type="button" class="agent-tab">◈ Editor Sir</button>
+        </div>
+        <button id="closeAgentBtn" type="button" class="icon-btn" aria-label="Close agent panel">&times;</button>
+      </div>
+
+      <div id="agentErrorBanner" class="error-banner" style="margin:10px 12px 0;"></div>
+      <div id="agentMessages" class="agent-messages" aria-live="polite"></div>
+      <div id="agentQuickPrompts" class="agent-quick-prompts"></div>
+
+      <form id="agentForm" class="agent-composer">
+        <input id="agentInput" type="text" class="ctrl-input" placeholder="Ask Gen Sir anything..." autocomplete="off" />
+        <button id="agentSendBtn" type="submit" class="btn btn-primary btn-sm">Send</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- MULTI-PROVIDER AUTH MODAL (GOOGLE / GITHUB / MICROSOFT) -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div class="card-head" style="margin-bottom:0;">
+        <div>
+          <span class="mono-label" style="color:var(--neon-blue);">FIREBASE AUTHENTICATION • SNAP-STUDIO-8A56A</span>
+          <h3 id="authModalTitle" class="card-title" style="font-size:1.25rem;margin-top:4px;">Sign in to The Snap Studio-Z</h3>
+        </div>
+        <button id="closeAuthModalBtn" type="button" class="icon-btn">&times;</button>
+      </div>
+      <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">
+        Sync your generated blueprints, masked edits, and PNG metadata seamlessly between this Web App and your Snap Studio Android device.
+      </p>
+      <div id="authErrorBanner" class="error-banner"></div>
+      <button type="button" class="provider-btn" data-auth-provider="google">
+        <span>G</span><span>Continue with Google</span>
+      </button>
+      <button type="button" class="provider-btn" data-auth-provider="github">
+        <span>⌘</span><span>Continue with GitHub</span>
+      </button>
+      <button type="button" class="provider-btn" data-auth-provider="microsoft">
+        <span>⊞</span><span>Continue with Microsoft</span>
+      </button>
+      <div class="mono-label" style="text-align:center;">
+        Zero-cost Spark plan • Owner-isolated Firestore rules • App Check active
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSET INSPECTOR MODAL -->
+  <div id="inspectorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle">
+    <div class="modal-card" style="width:min(100%,640px);">
+      <div class="card-head" style="margin-bottom:0;">
+        <div>
+          <span id="inspectorCat" class="mono-label" style="color:var(--neon-blue);">GENERATED • CLOUD ASSET</span>
+          <h3 id="inspectorTitle" class="card-title" style="font-size:1.2rem;margin-top:3px;">Asset Title</h3>
+        </div>
+        <button id="closeInspectorBtn" type="button" class="icon-btn">&times;</button>
+      </div>
+      <div class="preview-frame" style="max-height:280px;aspect-ratio:16/10;">
+        <img id="inspectorImg" alt="Inspecting creative asset" />
+      </div>
+      <p id="inspectorPrompt" style="margin:0;font-size:0.86rem;color:var(--text-secondary);"></p>
+      <div id="inspectorMeta" class="mono-label" style="padding:10px;border-radius:10px;background:#070b14;border:1px solid var(--border-subtle);line-height:1.6;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="inspRemixBtn" type="button" class="btn btn-primary btn-sm">✦ Remix in Img-Gen</button>
+        <button id="inspEditBtn" type="button" class="btn btn-violet btn-sm">◈ Send to Img-Edit</button>
+        <button id="inspVisionBtn" type="button" class="btn btn-ghost btn-sm">👁 Gemini Vision Audit</button>
+        <button id="inspDownloadBtn" type="button" class="btn btn-ghost btn-sm">⬇ PNG + Meta</button>
+        <button id="inspDeleteBtn" type="button" class="btn btn-danger btn-sm" style="margin-left:auto;">Delete</button>
+      </div>
+      <div id="inspVisionOutput" class="lab-output"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./scene3d.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
