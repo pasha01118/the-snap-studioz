@@ -18,5 +18,6 @@ local.properties
 debug.keystore
 .android-preview/
 *-debug.log
-website/runtime-config.js
 
+# Node.js dependencies
+node_modules/

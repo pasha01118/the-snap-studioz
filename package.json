@@ -1,0 +1,12 @@
+{
+  "name": "the-snap-studioz-website",
+  "version": "1.0.0",
+  "description": "The Snap Studio-Z Web Application",
+  "type": "module",
+  "scripts": {
+    "postinstall": "echo 'Dependencies installed successfully'"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
