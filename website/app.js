@@ -4,6 +4,7 @@
  * Cloud Firestore real-time sync, Firebase AI Logic (Spark tier), interactive HTML5 masking,
  * binary PNG metadata chunk restore, and live streaming Gen Sir / Editor Sir agents.
  */
+import { inject } from "https://cdn.jsdelivr.net/npm/@vercel/analytics@1.4.1/dist/index.mjs";
 import {
   GEN_TITANS,
   EDIT_TITANS,
@@ -28,6 +29,9 @@ import {
   streamAgentChatWithAI,
   isAppCheckActive
 } from "./firebase-client.js";
+
+// Initialize Vercel Web Analytics
+inject();
 
 // -----------------------------------------------------------------------------
 // APPLICATION STATE
