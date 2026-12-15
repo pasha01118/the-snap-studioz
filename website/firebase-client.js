@@ -38,31 +38,41 @@ import {
   ReCaptchaV3Provider
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js";
 
-// Public Firebase client configuration for project snap-studio-8a56a
-// (Protected server-side by firestore.rules, Auth, and App Check — never private secrets)
+// Runtime configuration injected at Vercel build time via website/build-config.mjs
+// from Vercel Environment Variables (FIREBASE_API_KEY) — zero hardcoded keys in Git.
+const RUNTIME =
+  (typeof window !== "undefined" && window.__SNAP_STUDIO_RUNTIME_CONFIG__) || {};
+
 export const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAd8bFXMzLwUDsPN6HawSW7Ned5FoHpdZs",
-  authDomain: "snap-studio-8a56a.firebaseapp.com",
-  projectId: "snap-studio-8a56a",
-  storageBucket: "snap-studio-8a56a.firebasestorage.app",
-  messagingSenderId: "829646896967",
-  appId: "1:829646896967:android:5d1185e6b01a34ff039662"
+  apiKey: RUNTIME.apiKey || "",
+  authDomain: RUNTIME.authDomain || "snap-studio-8a56a.firebaseapp.com",
+  projectId: RUNTIME.projectId || "snap-studio-8a56a",
+  storageBucket: RUNTIME.storageBucket || "snap-studio-8a56a.firebasestorage.app",
+  messagingSenderId: RUNTIME.messagingSenderId || "829646896967",
+  appId: RUNTIME.appId || "1:829646896967:android:5d1185e6b01a34ff039662"
 };
 
 export const FIRESTORE_DATABASE_ID =
+  RUNTIME.databaseId ||
   "ai-studio-android-snapstud-010a62cd-25a7-4f39-a5af-2e7906366673";
 
-// Optional Web App Check reCAPTCHA v3 site key (set if you register a Web App in Firebase App Check)
-const WEB_RECAPTCHA_SITE_KEY = window.__SNAP_STUDIO_WEB_RECAPTCHA_KEY__ || "";
+const WEB_RECAPTCHA_SITE_KEY =
+  RUNTIME.webRecaptchaKey ||
+  (typeof window !== "undefined" && window.__SNAP_STUDIO_WEB_RECAPTCHA_KEY__) ||
+  "";
 
 // Spark no-cost Gemini model preference order with automatic transient failover
 const SPARK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
-const app = initializeApp(FIREBASE_CONFIG);
+const CONFIGURED = Boolean(FIREBASE_CONFIG.apiKey);
+const MISSING_KEY_MSG =
+  "Firebase Web API key not configured yet. Add FIREBASE_API_KEY in Vercel → Project Settings → Environment Variables and redeploy.";
+
+const app = CONFIGURED ? initializeApp(FIREBASE_CONFIG) : null;
 
 // Activate Web App Check automatically when a web reCAPTCHA key is provided
 let appCheckActive = false;
-if (WEB_RECAPTCHA_SITE_KEY) {
+if (app && WEB_RECAPTCHA_SITE_KEY) {
   try {
     initializeAppCheck(app, {
       provider: new ReCaptchaV3Provider(WEB_RECAPTCHA_SITE_KEY),
@@ -74,19 +84,31 @@ if (WEB_RECAPTCHA_SITE_KEY) {
   }
 }
 
-export const auth = getAuth(app);
-export const db = getFirestore(app, FIRESTORE_DATABASE_ID);
-export const ai = getAI(app, { backend: new GoogleAIBackend() });
+export const auth = app ? getAuth(app) : null;
+export const db = app ? getFirestore(app, FIRESTORE_DATABASE_ID) : null;
+export const ai = app ? getAI(app, { backend: new GoogleAIBackend() }) : null;
 export const isAppCheckActive = () => appCheckActive;
+export const isFirebaseConfigured = () => CONFIGURED;
+
+function requireConfigured() {
+  if (!CONFIGURED || !auth || !db || !ai) {
+    throw new Error(MISSING_KEY_MSG);
+  }
+}
 
 // -----------------------------------------------------------------------------
 // AUTHENTICATION (Google, GitHub, Microsoft — zero anonymous auth)
 // -----------------------------------------------------------------------------
 export function subscribeAuth(callback) {
+  if (!auth) {
+    callback(null);
+    return () => {};
+  }
   return onAuthStateChanged(auth, callback);
 }
 
 export async function signInWithProvider(providerName) {
+  requireConfigured();
   let provider;
   if (providerName === "google") {
     provider = new GoogleAuthProvider();
@@ -123,14 +145,14 @@ export async function signInWithProvider(providerName) {
 }
 
 export async function signOutUser() {
-  await signOut(auth);
+  if (auth) await signOut(auth);
 }
 
 // -----------------------------------------------------------------------------
 // CLOUD FIRESTORE (Exact parity with firestore.rules & Android StudioAsset.kt)
 // -----------------------------------------------------------------------------
 export async function ensureUserProfile(user, preferredTitan = "Adobe") {
-  if (!user?.uid) return;
+  if (!user?.uid || !db) return;
   const ref = doc(db, "users", user.uid);
   const safeName = (user.displayName || user.email?.split("@")[0] || "Snap Creator")
     .trim()
@@ -233,6 +255,7 @@ export async function deleteCloudAsset(uid, assetId) {
 // FIREBASE AI LOGIC (Live Gemini Calls with Automatic Spark Model Failover)
 // -----------------------------------------------------------------------------
 async function runWithModelFailover(executor) {
+  requireConfigured();
   let lastError = null;
   for (const modelName of SPARK_MODELS) {
     try {

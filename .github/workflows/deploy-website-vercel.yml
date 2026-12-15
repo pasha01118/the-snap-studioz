@@ -1,0 +1,54 @@
+name: Deploy Snap Studio-Z Website to Vercel
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "website/**"
+      - "vercel.json"
+      - ".github/workflows/deploy-website-vercel.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy-website:
+    name: Build & Deploy Isolated Website
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify website modules & inject FIREBASE_API_KEY from GitHub Secrets
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_WEB_RECAPTCHA_KEY: ${{ secrets.FIREBASE_WEB_RECAPTCHA_KEY }}
+        run: |
+          node --check website/build-config.mjs
+          node --check website/scene3d.js
+          node --check website/studio-data.js
+          node --check website/png-meta.js
+          node --check website/firebase-client.js
+          node --check website/app.js
+          node website/build-config.mjs
+          node --check website/runtime-config.js
+
+      - name: Deploy website to Vercel using Repository Secrets
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_WEB_RECAPTCHA_KEY: ${{ secrets.FIREBASE_WEB_RECAPTCHA_KEY }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "Skipping CLI deploy: add VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID to GitHub Repository Secrets (or add FIREBASE_API_KEY directly in Vercel Environment Variables for native Git deploy)."
+            exit 0
+          fi
+          npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
