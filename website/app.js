@@ -26,7 +26,8 @@ import {
   analyzeImageWithAI,
   runGuardianAuditWithAI,
   streamAgentChatWithAI,
-  isAppCheckActive
+  isAppCheckActive,
+  isFirebaseConfigured
 } from "./firebase-client.js";
 
 // -----------------------------------------------------------------------------
@@ -221,7 +222,11 @@ function initFirebaseListeners() {
     } else {
       state.assets = [];
       if ($("topbarCloudText")) {
-        $("topbarCloudText").textContent = isAppCheckActive() ? "Firebase AI + App Check" : "Firebase AI Ready";
+        $("topbarCloudText").textContent = !isFirebaseConfigured()
+          ? "Set FIREBASE_API_KEY in Vercel"
+          : isAppCheckActive()
+            ? "Firebase AI + App Check"
+            : "Firebase AI Ready";
       }
       renderAssetHub();
     }
